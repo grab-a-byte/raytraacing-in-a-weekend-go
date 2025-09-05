@@ -1,0 +1,122 @@
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+type Vec3 struct {
+	e []float64
+}
+
+type Point3 = Vec3
+
+func (v *Vec3) X() float64 {
+	return v.e[0]
+}
+
+func (v *Vec3) Y() float64 {
+	return v.e[1]
+}
+
+func (v *Vec3) Z() float64 {
+	return v.e[2]
+}
+
+func (v *Vec3) Negate() Vec3 {
+	return Vec3{
+		[]float64{-v.e[0], -v.e[1], -v.e[2]},
+	}
+}
+
+func (v *Vec3) PlusEqual(v2 Vec3) *Vec3 {
+	v.e[0] += v2.e[0]
+	v.e[1] += v2.e[1]
+	v.e[2] += v2.e[2]
+	return v
+}
+
+func (v *Vec3) MultiplyEqual(t float64) *Vec3 {
+	v.e[0] *= t
+	v.e[1] *= t
+	v.e[2] *= t
+	return v
+}
+
+func (v *Vec3) DivideEqual(t float64) *Vec3 {
+	return v.MultiplyEqual(1 / t)
+}
+
+func (v *Vec3) Length() float64 {
+	return math.Sqrt(v.LengthSquared())
+}
+
+func (v *Vec3) LengthSquared() float64 {
+	return v.e[0]*v.e[0] + v.e[1]*v.e[1] + v.e[2]*v.e[2]
+}
+
+func (v *Vec3) String() string {
+	return fmt.Sprintf("%f %f %f", v.e[0], v.e[1], v.e[2])
+}
+
+func (v *Vec3) Add(other Vec3) Vec3 {
+	return Vec3{
+		[]float64{
+			v.e[0] + other.e[0],
+			v.e[1] + other.e[1],
+			v.e[2] + other.e[2],
+		},
+	}
+}
+
+func (v *Vec3) Subtract(other Vec3) Vec3 {
+	return Vec3{
+		[]float64{
+			v.e[0] - other.e[0],
+			v.e[1] - other.e[1],
+			v.e[2] - other.e[2],
+		},
+	}
+}
+
+func (v *Vec3) Multiply(other Vec3) Vec3 {
+	return Vec3{
+		[]float64{
+			v.e[0] * other.e[0],
+			v.e[1] * other.e[1],
+			v.e[2] * other.e[2],
+		},
+	}
+}
+
+func (v *Vec3) Scale(factor float64) Vec3 {
+	return Vec3{
+		[]float64{
+			v.e[0] * factor,
+			v.e[1] * factor,
+			v.e[2] * factor,
+		},
+	}
+}
+
+func (v *Vec3) Divide(t float64) Vec3 {
+	return v.Scale(1 / t)
+}
+
+func (v *Vec3) Dot(v2 Vec3) float64 {
+	return v.e[0]*v2.e[0] + v.e[1]*v2.e[1] + v.e[2]*v2.e[2]
+}
+
+func (v *Vec3) Cross(v2 Vec3) Vec3 {
+	return Vec3{
+		[]float64{
+			v.e[1]*v2.e[2] - v.e[2]*v2.e[1],
+			v.e[2]*v2.e[0] - v.e[0]*v2.e[2],
+			v.e[0]*v2.e[1] - v.e[1]*v2.e[0],
+		},
+	}
+}
+
+func (v *Vec3) UnitVector() Vec3 {
+	return v.Divide(v.Length())
+}
