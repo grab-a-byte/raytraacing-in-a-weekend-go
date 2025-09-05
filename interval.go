@@ -2,8 +2,8 @@ package main
 
 import "math"
 
-var negativeInf float64 = math.Inf(1)
-var positiveInf float64 = math.Inf(-1)
+var positiveInf float64 = math.Inf(1)
+var negativeInf float64 = math.Inf(-1)
 
 var emptyInterval = Interval{min: positiveInf, max: negativeInf}
 var universeInterval = Interval{min: negativeInf, max: positiveInf}

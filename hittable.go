@@ -18,7 +18,7 @@ func (hr *HitRecord) setFaceNormal(ray Ray, outwardNormal Vec3) {
 }
 
 type hittable interface {
-	Hit(ray Ray, ray_tmin float64, ray_tmax float64) (*HitRecord, bool)
+	Hit(ray Ray, interval Interval) (*HitRecord, bool)
 }
 
 var _ hittable = Sphere{}
@@ -36,7 +36,7 @@ func NewSphere(center Point3, radius float64) Sphere {
 	}
 }
 
-func (s Sphere) Hit(ray Ray, ray_tmin float64, ray_tmax float64) (*HitRecord, bool) {
+func (s Sphere) Hit(ray Ray, interval Interval) (*HitRecord, bool) {
 	oc := s.center.Subtract(ray.origin)
 	a := ray.dir.LengthSquared()
 	h := ray.dir.Dot(oc)
@@ -51,9 +51,9 @@ func (s Sphere) Hit(ray Ray, ray_tmin float64, ray_tmax float64) (*HitRecord, bo
 	sqrtd := math.Sqrt(discriminant)
 
 	root := (h - sqrtd) / a
-	if root <= ray_tmin || ray_tmax <= root {
+	if !interval.surrounds(root) {
 		root = (h + sqrtd) / a
-		if root <= ray_tmin || ray_tmax <= root {
+		if !interval.surrounds(root) {
 			return nil, false
 		}
 	}
@@ -84,18 +84,18 @@ func (hl *HittableList) clear() {
 	hl.objects = make([]hittable, 0)
 }
 
-func (hl *HittableList) Hit(ray Ray, ray_tmin float64, ray_tmax float64) (*HitRecord, bool) {
+func (hl *HittableList) Hit(ray Ray, interval Interval) (*HitRecord, bool) {
+	rec := &HitRecord{}
 	hitAnything := false
-	closest := ray_tmax
-	tempRec := &HitRecord{}
+	closest := interval.max
 
 	for _, h := range hl.objects {
-		if rec, hit := h.Hit(ray, ray_tmin, closest); hit {
+		if tempRec, hit := h.Hit(ray, NewIntervalMinMax(interval.min, closest)); hit {
 			hitAnything = true
 			closest = rec.t
-			tempRec = rec
+			rec = tempRec
 		}
 	}
 
-	return tempRec, hitAnything
+	return rec, hitAnything
 }
