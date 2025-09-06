@@ -14,8 +14,8 @@ type Interval struct {
 
 func NewInterval() Interval {
 	return Interval{
-		min: math.Inf(1),
-		max: math.Inf(-1),
+		min: positiveInf,
+		max: negativeInf,
 	}
 }
 func NewIntervalMinMax(min, max float64) Interval {
@@ -35,4 +35,12 @@ func (i *Interval) contains(x float64) bool {
 
 func (i *Interval) surrounds(x float64) bool {
 	return i.min < x && x < i.max
+}
+
+func (i *Interval) clamp(x float64) float64 {
+	if x < i.min {
+		return i.min
+	}
+
+	return math.Min(x, i.max)
 }

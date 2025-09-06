@@ -12,42 +12,38 @@ type Camera struct {
 	imageWidth, imageHeight  int
 	center, pixel00Loc       Vec3
 	pixelDeltaU, PixelDeltaV Vec3
+	samplesPerPixel          int
+	pixelSamplesScale        float64
 }
 
 // Could probably do with a buffio.Writer to buffer calls to stdout instead and reduce overhead
 func (c *Camera) Render(world hittable, writer io.Writer) {
 	fmt.Fprintf(writer, "P3\n%d %d\n255\n", c.imageWidth, c.imageHeight)
 
-	for j := range c.imageHeight {
-		log.Printf("Scanlines remaining: %d", c.imageHeight-j)
-		for i := range c.imageWidth {
-			scaledU := c.pixelDeltaU.Scale(float64(i))
-			scaledV := c.PixelDeltaV.Scale(float64(j))
-			pixelCentre := c.pixel00Loc.Add(scaledU)
-			pixelCentre = pixelCentre.Add(scaledV)
-
-			ray_direction := pixelCentre.Subtract(c.center)
-			r := Ray{
-				origin: c.center,
-				dir:    ray_direction,
+	for row := range c.imageHeight {
+		log.Printf("Scanlines remaining: %d", c.imageHeight-row)
+		for column := range c.imageWidth {
+			pixelColour := NewColour(0, 0, 0)
+			for _ = range c.samplesPerPixel {
+				r := c.getRay(column, row)
+				pixelColour = pixelColour.Add(c.rayColour(&r, world))
 			}
-
-			pixelColour := c.rayColour(&r, world)
-
-			writeColour(writer, pixelColour)
+			writeColour(writer, pixelColour.Scale(c.pixelSamplesScale))
 		}
 	}
 
 	log.Println("Done")
 }
 
-func NewCamera(aspectRatio float64, imageWidth int) Camera {
+func NewCamera(aspectRatio float64, imageWidth, samplesPerPixel int) Camera {
 	center := Point3{
 		e: []float64{0, 0, 0},
 	}
 
 	imageHeight := int(float64(imageWidth) / aspectRatio)
 	imageHeight = int(math.Max(1, float64(imageHeight)))
+
+	pixelSamplesScale := 1.0 / float64(samplesPerPixel)
 
 	focalLength := 1.0
 	viewportHeight := 2.0
@@ -75,13 +71,15 @@ func NewCamera(aspectRatio float64, imageWidth int) Camera {
 	pixel00Loc := viewportUpperLeft.Add(additive.Scale(0.5))
 
 	return Camera{
-		imageWidth:  imageWidth,
-		imageHeight: imageHeight,
-		aspectRatio: aspectRatio,
-		pixelDeltaU: pixelDeltaU,
-		PixelDeltaV: pixelDeltaV,
-		pixel00Loc:  pixel00Loc,
-		center:      center,
+		imageWidth:        imageWidth,
+		imageHeight:       imageHeight,
+		aspectRatio:       aspectRatio,
+		pixelDeltaU:       pixelDeltaU,
+		PixelDeltaV:       pixelDeltaV,
+		pixel00Loc:        pixel00Loc,
+		center:            center,
+		samplesPerPixel:   samplesPerPixel,
+		pixelSamplesScale: pixelSamplesScale,
 	}
 }
 
@@ -101,4 +99,32 @@ func (c *Camera) rayColour(r *Ray, world hittable) Colour {
 	blueAspect := blue.Scale(a)
 
 	return whiteAspect.Add(blueAspect)
+}
+
+func (c *Camera) getRay(column, row int) Ray {
+	offset := c.sampleSquare()
+
+	xAddition := c.pixelDeltaU.Scale((float64(column) + offset.X()))
+	yAddition := c.PixelDeltaV.Scale((float64(row) + offset.Y()))
+
+	pixelSample := c.pixel00Loc.Add(xAddition)
+	pixelSample = pixelSample.Add(yAddition)
+
+	rayOrigin := c.center
+	rayDirection := pixelSample.Subtract(rayOrigin)
+
+	return Ray{
+		origin: rayOrigin,
+		dir:    rayDirection,
+	}
+}
+
+func (c *Camera) sampleSquare() Vec3 {
+	return Vec3{
+		e: []float64{
+			RandomDouble() - 0.5,
+			RandomDouble() - 0.5,
+			0,
+		},
+	}
 }

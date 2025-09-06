@@ -14,9 +14,16 @@ func NewColour(r, g, b float64) Colour {
 }
 
 func writeColour(out io.Writer, colour Colour) {
-	rbyte := int(255.999 * colour.X())
-	gbyte := int(255.999 * colour.Y())
-	bbyte := int(255.999 * colour.Z())
+
+	r := colour.X()
+	g := colour.Y()
+	b := colour.Z()
+
+	intensity := NewIntervalMinMax(0.000, 0.999)
+
+	rbyte := int(255.999 * intensity.clamp(r))
+	gbyte := int(255.999 * intensity.clamp(g))
+	bbyte := int(255.999 * intensity.clamp(b))
 
 	output := fmt.Sprintf("%d %d %d \n", rbyte, gbyte, bbyte)
 	out.Write([]byte(output))
