@@ -14,6 +14,7 @@ type Camera struct {
 	pixelDeltaU, PixelDeltaV Vec3
 	samplesPerPixel          int
 	pixelSamplesScale        float64
+	maxDepth                 int
 }
 
 // Could probably do with a buffio.Writer to buffer calls to stdout instead and reduce overhead
@@ -26,7 +27,7 @@ func (c *Camera) Render(world hittable, writer io.Writer) {
 			pixelColour := NewColour(0, 0, 0)
 			for _ = range c.samplesPerPixel {
 				r := c.getRay(column, row)
-				pixelColour = pixelColour.Add(c.rayColour(&r, world))
+				pixelColour = pixelColour.Add(c.rayColour(&r, c.maxDepth, world))
 			}
 			writeColour(writer, pixelColour.Scale(c.pixelSamplesScale))
 		}
@@ -35,7 +36,7 @@ func (c *Camera) Render(world hittable, writer io.Writer) {
 	log.Println("Done")
 }
 
-func NewCamera(aspectRatio float64, imageWidth, samplesPerPixel int) Camera {
+func NewCamera(aspectRatio float64, imageWidth, samplesPerPixel, maxDepth int) Camera {
 	center := Point3{
 		e: []float64{0, 0, 0},
 	}
@@ -80,14 +81,18 @@ func NewCamera(aspectRatio float64, imageWidth, samplesPerPixel int) Camera {
 		center:            center,
 		samplesPerPixel:   samplesPerPixel,
 		pixelSamplesScale: pixelSamplesScale,
+		maxDepth:          maxDepth,
 	}
 }
 
-func (c *Camera) rayColour(r *Ray, world hittable) Colour {
-	if rec, hit := world.Hit(*r, NewIntervalMinMax(0, positiveInf)); hit {
+func (c *Camera) rayColour(r *Ray, maxDepth int, world hittable) Colour {
+	if maxDepth <= 0 {
+		return NewColour(0, 0, 0)
+	}
+	if rec, hit := world.Hit(*r, NewIntervalMinMax(0.001, positiveInf)); hit {
 		dir := rec.normal.RandomOnHemisphere()
 		ray := Ray{rec.p, dir}
-		col := c.rayColour(&ray, world)
+		col := c.rayColour(&ray, maxDepth-1, world)
 		return col.Scale(0.5)
 	}
 
