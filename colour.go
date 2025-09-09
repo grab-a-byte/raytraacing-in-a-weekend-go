@@ -15,9 +15,9 @@ func NewColour(r, g, b float64) Colour {
 
 func writeColour(out io.Writer, colour Colour) {
 
-	r := colour.X()
-	g := colour.Y()
-	b := colour.Z()
+	r := LinearToGamma(colour.X())
+	g := LinearToGamma(colour.Y())
+	b := LinearToGamma(colour.Z())
 
 	intensity := NewIntervalMinMax(0.000, 0.999)
 

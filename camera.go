@@ -90,7 +90,7 @@ func (c *Camera) rayColour(r *Ray, maxDepth int, world hittable) Colour {
 		return NewColour(0, 0, 0)
 	}
 	if rec, hit := world.Hit(*r, NewIntervalMinMax(0.001, positiveInf)); hit {
-		dir := rec.normal.RandomOnHemisphere()
+		dir := rec.normal.Add(RandomUnitVector())
 		ray := Ray{rec.p, dir}
 		col := c.rayColour(&ray, maxDepth-1, world)
 		return col.Scale(0.5)
