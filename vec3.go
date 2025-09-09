@@ -120,3 +120,40 @@ func (v *Vec3) Cross(v2 Vec3) Vec3 {
 func (v *Vec3) UnitVector() Vec3 {
 	return v.Divide(v.Length())
 }
+
+func (v *Vec3) RandomOnHemisphere() Vec3 {
+	onUnitSphere := RandomVec3()
+	if onUnitSphere.Dot(*v) > 0 {
+		return onUnitSphere
+	}
+	return onUnitSphere.Negate()
+}
+
+func RandomVec3() Vec3 {
+	return Vec3{
+		e: []float64{
+			RandomDouble(),
+			RandomDouble(),
+			RandomDouble(),
+		},
+	}
+}
+
+func RandomVec3MinMax(min, max float64) Vec3 {
+	return Vec3{
+		e: []float64{
+			RandomDoubleMinMax(min, max),
+			RandomDoubleMinMax(min, max),
+			RandomDoubleMinMax(min, max),
+		},
+	}
+}
+func RandomUnitVector() Vec3 {
+	for {
+		vec := RandomVec3MinMax(-1, 1)
+		lengthSquared := vec.LengthSquared()
+		if 1e-160 < lengthSquared && lengthSquared <= 1 {
+			return vec.Divide(lengthSquared)
+		}
+	}
+}

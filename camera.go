@@ -85,8 +85,10 @@ func NewCamera(aspectRatio float64, imageWidth, samplesPerPixel int) Camera {
 
 func (c *Camera) rayColour(r *Ray, world hittable) Colour {
 	if rec, hit := world.Hit(*r, NewIntervalMinMax(0, positiveInf)); hit {
-		ret := rec.normal.Add(NewColour(1, 1, 1))
-		return ret.Scale(0.5)
+		dir := rec.normal.RandomOnHemisphere()
+		ray := Ray{rec.p, dir}
+		col := c.rayColour(&ray, world)
+		return col.Scale(0.5)
 	}
 
 	unitDir := r.dir.UnitVector()
