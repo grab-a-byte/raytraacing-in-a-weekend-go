@@ -25,7 +25,7 @@ func (c *Camera) Render(world hittable, writer io.Writer) {
 		log.Printf("Scanlines remaining: %d", c.imageHeight-row)
 		for column := range c.imageWidth {
 			pixelColour := NewColour(0, 0, 0)
-			for _ = range c.samplesPerPixel {
+			for range c.samplesPerPixel {
 				r := c.getRay(column, row)
 				pixelColour = pixelColour.Add(c.rayColour(&r, c.maxDepth, world))
 			}
@@ -85,15 +85,16 @@ func NewCamera(aspectRatio float64, imageWidth, samplesPerPixel, maxDepth int) C
 	}
 }
 
-func (c *Camera) rayColour(r *Ray, maxDepth int, world hittable) Colour {
-	if maxDepth <= 0 {
+func (c *Camera) rayColour(r *Ray, depth int, world hittable) Colour {
+	if depth <= 0 {
 		return NewColour(0, 0, 0)
 	}
 	if rec, hit := world.Hit(*r, NewIntervalMinMax(0.001, positiveInf)); hit {
-		dir := rec.normal.Add(RandomUnitVector())
-		ray := Ray{rec.p, dir}
-		col := c.rayColour(&ray, maxDepth-1, world)
-		return col.Scale(0.5)
+		if attenuation, scattered, done := rec.mat.scatter(r, *rec); done {
+			col := c.rayColour(scattered, depth-1, world)
+			return attenuation.Multiply(col)
+		}
+		return NewColour(0, 0, 0)
 	}
 
 	unitDir := r.dir.UnitVector()

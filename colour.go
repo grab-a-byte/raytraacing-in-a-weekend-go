@@ -14,7 +14,6 @@ func NewColour(r, g, b float64) Colour {
 }
 
 func writeColour(out io.Writer, colour Colour) {
-
 	r := LinearToGamma(colour.X())
 	g := LinearToGamma(colour.Y())
 	b := LinearToGamma(colour.Z())

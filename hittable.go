@@ -6,6 +6,7 @@ type HitRecord struct {
 	p      Point3
 	normal Vec3
 	t      float64
+	mat    Material
 }
 
 func (hr *HitRecord) setFaceNormal(ray Ray, outwardNormal Vec3) {
@@ -27,12 +28,14 @@ var _ hittable = &HittableList{}
 type Sphere struct {
 	center Point3
 	radius float64
+	mat    Material
 }
 
-func NewSphere(center Point3, radius float64) Sphere {
+func NewSphere(center Point3, radius float64, mat Material) Sphere {
 	return Sphere{
 		center: center,
 		radius: math.Max(0, radius),
+		mat:    mat,
 	}
 }
 
@@ -65,6 +68,7 @@ func (s Sphere) Hit(ray Ray, interval Interval) (*HitRecord, bool) {
 	outwardNormal := (rec.p.Subtract(s.center))
 	outwardNormal = outwardNormal.Divide(s.radius)
 	rec.setFaceNormal(ray, outwardNormal)
+	rec.mat = s.mat
 
 	rec.normal = (rec.p.Subtract(s.center))
 	rec.normal = rec.normal.Divide(s.radius)

@@ -121,6 +121,11 @@ func (v *Vec3) UnitVector() Vec3 {
 	return v.Divide(v.Length())
 }
 
+func (v *Vec3) NearZero() bool {
+	s := 1e-8
+	return (math.Abs(v.e[0]) < s) && (math.Abs(v.e[1]) < s) && (math.Abs(v.e[2]) < s)
+}
+
 func (v *Vec3) RandomOnHemisphere() Vec3 {
 	onUnitSphere := RandomVec3()
 	if onUnitSphere.Dot(*v) > 0 {
@@ -156,4 +161,10 @@ func RandomUnitVector() Vec3 {
 			return vec.Divide(lengthSquared)
 		}
 	}
+}
+
+func Vec3Reflect(v, n *Vec3) Vec3 {
+	d := v.Dot(*n)
+	scaled := n.Scale(2 * d)
+	return v.Subtract(scaled)
 }
